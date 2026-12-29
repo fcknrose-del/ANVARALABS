@@ -1,0 +1,213 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Primitive Helpers ---
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'fcknrose533@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidPackageName(pkg) {
+      return pkg in [
+        'Paket Starter',
+        'Paket Reguler',
+        'Paket Pro AI',
+        'Android APK',
+        'Paket Enterprise'
+      ];
+    }
+
+    function isValidReviewData(data) {
+      return data.keys().hasAll([
+          'authorId',
+          'name',
+          'role',
+          'city',
+          'packageName',
+          'rating',
+          'beforeText',
+          'comment',
+          'helpfulCount',
+          'visibility',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId',
+          'name',
+          'role',
+          'city',
+          'packageName',
+          'rating',
+          'beforeText',
+          'comment',
+          'helpfulCount',
+          'visibility',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.authorId is string
+        && data.authorId.size() >= 1
+        && data.authorId.size() <= 128
+        && data.authorId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 80
+        && data.role is string
+        && data.role.size() >= 1
+        && data.role.size() <= 100
+        && data.city is string
+        && data.city.size() >= 1
+        && data.city.size() <= 60
+        && isValidPackageName(data.packageName)
+        && data.rating is int
+        && data.rating >= 1
+        && data.rating <= 5
+        && data.beforeText is string
+        && data.beforeText.size() >= 1
+        && data.beforeText.size() <= 140
+        && data.comment is string
+        && data.comment.size() >= 10
+        && data.comment.size() <= 1000
+        && data.helpfulCount is int
+        && data.helpfulCount >= 0
+        && data.visibility == 'public'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVoteData(data) {
+      return data.keys().hasAll(['createdAt'])
+        && data.keys().hasOnly(['createdAt'])
+        && data.createdAt is timestamp;
+    }
+
+    // --- Admin Registry (read own marker only, never writable by clients) ---
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && userId == request.auth.uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // --- Public Reviews & Questions ---
+    match /reviews/{reviewId} {
+      // Public non-PII reads only when visibility == 'public'
+      allow get: if isValidId(reviewId)
+        && (existing().visibility == 'public' || isAdmin());
+      allow list: if existing().visibility == 'public';
+
+      allow create: if isVerifiedUser()
+        && isValidId(reviewId)
+        && isValidReviewData(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().helpfulCount == 0
+        && incoming().visibility == 'public'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(reviewId)
+        && isValidReviewData(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().visibility == existing().visibility
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Owner edits review text/rating/package
+          (
+            existing().authorId == request.auth.uid
+            && incoming().helpfulCount == existing().helpfulCount
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name',
+              'role',
+              'city',
+              'packageName',
+              'rating',
+              'beforeText',
+              'comment',
+              'updatedAt'
+            ])
+          )
+          // Action 2: Cast helpful vote (atomic +1 paired with creating votes/{uid})
+          || (
+            incoming().helpfulCount == existing().helpfulCount + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['helpfulCount', 'updatedAt'])
+            && !exists(/databases/$(database)/documents/reviews/$(reviewId)/votes/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/reviews/$(reviewId)/votes/$(request.auth.uid))
+          )
+          // Action 3: Remove helpful vote (atomic -1 paired with deleting votes/{uid})
+          || (
+            existing().helpfulCount > 0
+            && incoming().helpfulCount == existing().helpfulCount - 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['helpfulCount', 'updatedAt'])
+            && exists(/databases/$(database)/documents/reviews/$(reviewId)/votes/$(request.auth.uid))
+            && !existsAfter(/databases/$(database)/documents/reviews/$(reviewId)/votes/$(request.auth.uid))
+          )
+          // Action 4: Admin moderation override
+          || isAdmin()
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(reviewId)
+        && (existing().authorId == request.auth.uid || isAdmin());
+
+      // Per-user helpful vote subcollection (prevents duplicate votes)
+      match /votes/{userId} {
+        allow get: if isSignedIn()
+          && isValidId(reviewId)
+          && isValidId(userId)
+          && userId == request.auth.uid;
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(reviewId)
+          && isValidId(userId)
+          && userId == request.auth.uid
+          && isValidVoteData(incoming())
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/reviews/$(reviewId))
+          && getAfter(/databases/$(database)/documents/reviews/$(reviewId)).data.helpfulCount
+            == get(/databases/$(database)/documents/reviews/$(reviewId)).data.helpfulCount + 1;
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser()
+          && isValidId(reviewId)
+          && isValidId(userId)
+          && userId == request.auth.uid
+          && exists(/databases/$(database)/documents/reviews/$(reviewId))
+          && getAfter(/databases/$(database)/documents/reviews/$(reviewId)).data.helpfulCount
+            == get(/databases/$(database)/documents/reviews/$(reviewId)).data.helpfulCount - 1;
+      }
+    }
+  }
+}

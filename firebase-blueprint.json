@@ -1,0 +1,135 @@
+{
+  "entities": {
+    "Review": {
+      "title": "Review",
+      "description": "Public client review or question displayed on the ANVARALABS website. Contains no PII (no email, phone, or address).",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the review author."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Public display name entered by the reviewer."
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Public organization or role label."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "City label."
+        },
+        "packageName": {
+          "type": "string",
+          "enum": [
+            "Paket Starter",
+            "Paket Reguler",
+            "Paket Pro AI",
+            "Android APK",
+            "Paket Enterprise"
+          ],
+          "description": "Service package related to the review."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5."
+        },
+        "beforeText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Short context describing workflow before using ANVARALABS."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000,
+          "description": "Review or question body text."
+        },
+        "helpfulCount": {
+          "type": "integer",
+          "description": "Count of unique helpful votes, maintained atomically with votes subcollection."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Publication visibility state."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "authorId",
+        "name",
+        "role",
+        "city",
+        "packageName",
+        "rating",
+        "beforeText",
+        "comment",
+        "helpfulCount",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReviewVote": {
+      "title": "ReviewVote",
+      "description": "Tracks a single user's helpful vote on a specific review to prevent duplicate voting.",
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the vote was cast."
+        }
+      },
+      "required": ["createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed marker document granting moderator access.",
+      "type": "object",
+      "properties": {
+        "active": {
+          "type": "boolean",
+          "description": "Whether admin privileges are active."
+        }
+      },
+      "required": ["active"]
+    }
+  },
+  "firestore": {
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "Review" },
+      "description": "Publicly readable list of client reviews and questions created by verified Google-authenticated users."
+    },
+    "/reviews/{reviewId}/votes/{userId}": {
+      "schema": { "$ref": "ReviewVote" },
+      "description": "One document per verified user per review enforcing atomic 1-vote-per-user helpful counting."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "AdminRecord" },
+      "description": "Locked collection marking admin moderators; never writable from client SDK."
+    }
+  }
+}

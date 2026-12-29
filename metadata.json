@@ -1,0 +1,6 @@
+{
+  "name": "ANVARALABS — Jasa Aplikasi Web, Android APK & Sistem AI Kustom",
+  "description": "ANVARALABS menghadirkan jasa pembuatan aplikasi web kustom, aplikasi Android (APK), sistem instansi, dan otomasi AI yang cepat, rapi, dan siap pakai.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
