@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { BrandConfig, buildWhatsappUrl, getAccentPreset } from "../data/brandConfig";
 import { EASE_PRO, Reveal } from "./MotionPrimitives";
+import { MonogramLogo } from "./MonogramLogo";
 import {
   AppTab,
   KatalogKasirNotaApp,
@@ -602,10 +603,21 @@ export function FinishedAppsShowcase({ brand }: FinishedAppsShowcaseProps) {
               {/* LEFT: Desktop Browser Sandbox Window */}
               <div className="lg:col-span-8 rounded-2xl bg-[#111114] border border-white/[0.11] overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.62)]">
                 <div className="px-4 py-3 bg-[#0d0d11] border-b border-white/[0.08] flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-2 shrink-0" aria-hidden="true">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]/90" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]/90" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]/90" />
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <div className="flex items-center gap-1.5" aria-hidden="true">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]/90" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]/90" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]/90" />
+                    </div>
+                    <MonogramLogo
+                      initials={brand.initials}
+                      style={brand.logoStyle}
+                      accentHex={accent.accent}
+                      size={20}
+                      logoUrl={brand.logoUrl}
+                      useCustomLogo={brand.useCustomLogo}
+                      alt={`Logo resmi ${brand.studioName}`}
+                    />
                   </div>
 
                   <div className="flex-1 max-w-md mx-auto h-7 px-3 rounded-lg bg-white/[0.05] border border-white/[0.07] flex items-center justify-center gap-1.5 text-xs text-zinc-300 min-w-0">
@@ -721,16 +733,23 @@ export function FinishedAppsShowcase({ brand }: FinishedAppsShowcaseProps) {
                             {/* Phone Header */}
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <span
-                                  className="w-9 h-9 rounded-full flex items-center justify-center font-display text-xs font-extrabold shrink-0 shadow-md"
+                                <div
+                                  className="rounded-full p-[1.5px] shrink-0"
                                   style={{
                                     background: theme.ctaGradient,
-                                    color: theme.ctaInk,
-                                    boxShadow: `0 0 18px ${theme.phoneGlow}`,
+                                    boxShadow: `0 0 16px ${theme.phoneGlow}`,
                                   }}
                                 >
-                                  {activeApp.phoneMonogram}
-                                </span>
+                                  <MonogramLogo
+                                    initials={brand.initials}
+                                    style={brand.logoStyle}
+                                    accentHex={accent.accent}
+                                    size={32}
+                                    logoUrl={brand.logoUrl}
+                                    useCustomLogo={brand.useCustomLogo}
+                                    alt={`Logo resmi ${brand.studioName}`}
+                                  />
+                                </div>
                                 <div className="min-w-0">
                                   <p className={`font-display text-sm font-bold leading-tight truncate ${phoneTextMain}`}>
                                     {activeApp.phoneTitle}
@@ -1029,18 +1048,45 @@ export function FinishedAppsShowcase({ brand }: FinishedAppsShowcaseProps) {
           )}
         </AnimatePresence>
 
-        {/* Quiet Safety & Usage Note */}
+        {/* Official Developer Identity & Sandbox Safety Strip */}
         <Reveal
           delay={0.08}
-          className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500"
+          className="mt-6 pt-5 border-t border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-4"
         >
-          <p className="inline-flex items-center gap-1.5 text-center sm:text-left">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span>
-              Mode simulasi interaktif menggunakan data contoh — tidak menyentuh data asli.
-            </span>
-          </p>
-          <p className="text-center sm:text-right text-zinc-400">
+          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+            {brand.useCustomLogo && brand.horizontalLogoUrl ? (
+              <div className="inline-flex items-center justify-center bg-white rounded-xl px-3 py-1.5 ring-1 ring-white/15 shrink-0">
+                <img
+                  src={brand.horizontalLogoUrl}
+                  alt={`Logo resmi ${brand.studioName}`}
+                  referrerPolicy="no-referrer"
+                  className="h-6 sm:h-7 w-auto object-contain"
+                />
+              </div>
+            ) : (
+              <MonogramLogo
+                initials={brand.initials}
+                style={brand.logoStyle}
+                accentHex={accent.accent}
+                size={32}
+                logoUrl={brand.logoUrl}
+                useCustomLogo={brand.useCustomLogo}
+                alt={`Logo resmi ${brand.studioName}`}
+              />
+            )}
+
+            <div className="text-center sm:text-left">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-200">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span>Dikembangkan oleh {brand.studioName}</span>
+              </p>
+              <p className="text-xs text-zinc-400 mt-0.5">
+                Mode simulasi interaktif menggunakan data contoh — tidak menyentuh data asli.
+              </p>
+            </div>
+          </div>
+
+          <p className="text-xs text-center lg:text-right text-zinc-400 max-w-md lg:ml-auto">
             {activeApp.sandboxHint}
           </p>
         </Reveal>
