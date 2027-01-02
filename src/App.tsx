@@ -26,6 +26,7 @@ import { Navbar } from "./components/Navbar";
 import { MonogramLogo } from "./components/MonogramLogo";
 import { FinishedAppsShowcase } from "./components/FinishedAppsShowcase";
 import { InteractivePortfolio } from "./components/InteractivePortfolio";
+import { TransactionProofSection } from "./components/TransactionProofSection";
 import { CostSimulator } from "./components/CostSimulator";
 import { TestimonialsSection } from "./components/TestimonialsSection";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -510,6 +511,9 @@ export default function App() {
 
           {/* INTERACTIVE PORTFOLIO */}
           <InteractivePortfolio brand={brand} />
+
+          {/* VERIFIED TRANSACTION RECEIPTS (CENSORED) */}
+          <TransactionProofSection brand={brand} />
 
           {/* TESTIMONIALS */}
           <ErrorBoundary>

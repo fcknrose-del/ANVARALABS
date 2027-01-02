@@ -172,6 +172,46 @@
   pointer-events: none;
 }
 
+/* Smooth animated gradient border glow for featured proof cards */
+@keyframes gradient-border-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes receipt-shine-sweep {
+  0% {
+    transform: translate3d(-130%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.45;
+  }
+  42% {
+    opacity: 0.1;
+  }
+  100% {
+    transform: translate3d(240%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.animated-gradient-frame {
+  background-size: 260% 260%;
+  animation: gradient-border-shift 8s ease infinite;
+}
+
+.receipt-shine {
+  animation: receipt-shine-sweep 6.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
