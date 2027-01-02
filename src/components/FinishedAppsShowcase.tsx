@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -9,8 +9,10 @@ import {
   ExternalLink,
   FileText,
   History,
+  Image as ImageIcon,
   LayoutDashboard,
   Lock,
+  Maximize2,
   Monitor,
   Moon,
   Palette,
@@ -26,6 +28,7 @@ import {
   Target,
   Wallet,
   Wifi,
+  X,
 } from "lucide-react";
 import { BrandConfig, buildWhatsappUrl, getAccentPreset } from "../data/brandConfig";
 import { EASE_PRO, Reveal } from "./MotionPrimitives";
@@ -55,7 +58,7 @@ interface FinishedAppsShowcaseProps {
   brand: BrandConfig;
 }
 
-type ViewMode = "desktop" | "mobile";
+type ViewMode = "desktop" | "mobile" | "screenshot";
 type FinishedAppId = "anvara-katalog-kasir" | "libraryos-sdn-cipanas" | "anvara-dream";
 
 interface FinishedAppMeta {
@@ -71,6 +74,14 @@ interface FinishedAppMeta {
   displayHost: string;
   summary: string;
   sandboxHint: string;
+  screenshotUrl: string;
+  screenshotAlt: string;
+  screenshotCaption: string;
+  screenshotHighlights: string[];
+  maskSidebarEmail?: boolean;
+  defaultAppearance: SandboxAppearance;
+  defaultThemeId: SandboxThemeId;
+  signatureThemeLabel: string;
 }
 
 const FINISHED_APPS: FinishedAppMeta[] = [
@@ -89,6 +100,19 @@ const FINISHED_APPS: FinishedAppMeta[] = [
       "Aplikasi katalog layanan, kasir hitung nota otomatis, cetak nota digital PNG, dan salin ringkasan WhatsApp dalam antarmuka Liquid Glass dengan mode Dark & simulasi warna tema.",
     sandboxHint:
       "Ganti mode Dark/Light atau warna tema di atas untuk melihat perubahan langsung di Desktop & layar HP.",
+    screenshotUrl: "/assets/aistudio/Screenshot_2027-01-02_175619_97e3bdff.png",
+    screenshotAlt:
+      "Tangkapan layar asli Anvara Labs — Katalog Jasa Digital, Tugas Akademik & Promosi UMKM",
+    screenshotCaption:
+      "Hero Liquid Glass biru dengan logo resmi Anvara Labs, tombol Ajukan Jasa Custom & Chat WhatsApp, serta filter kategori Semua, Tugas Kuliah, Desain & Sosmed, dan Promosi UMKM.",
+    screenshotHighlights: [
+      "Hero Liquid Glass biru & logo resmi Anvara Labs",
+      "Filter kategori Semua, Tugas Kuliah, Desain & Sosmed, UMKM",
+      "Kartu layanan dengan sorotan Paket Komplit",
+    ],
+    defaultAppearance: "light",
+    defaultThemeId: "aqua",
+    signatureThemeLabel: "Aqua Blue · Light",
   },
   {
     id: "libraryos-sdn-cipanas",
@@ -105,6 +129,20 @@ const FINISHED_APPS: FinishedAppMeta[] = [
       "Sistem manajemen perpustakaan sekolah lengkap dengan ringkasan statistik, katalog buku & rak, sirkulasi pinjam/kembali/denda otomatis, dan desain kartu anggota ID-1 duplex ber-barcode.",
     sandboxHint:
       "Coba pinjam atau kembalikan buku, tambah judul baru, atau balik & unduh Kartu ID-1 PNG langsung di sini.",
+    screenshotUrl: "/assets/aistudio/Screenshot_2027-01-02_175949_5b5a7e6a.png",
+    screenshotAlt:
+      "Tangkapan layar asli LibraryOS — SDN Cipanas 1 tema Ruby Gold",
+    screenshotCaption:
+      "Dashboard perpustakaan SDN Cipanas 1 (NPSN 20208142) tema Ruby Gold dengan 8 kartu KPI, menu Ruang Kerja & Laporan lengkap, Aktivitas Peminjaman, serta tombol Akses Cepat.",
+    screenshotHighlights: [
+      "Identitas resmi SDN Cipanas 1 · NPSN 20208142 Cianjur",
+      "8 kartu KPI buku, eksemplar, anggota & denda aktif",
+      "Pemilih tema Ruby Gold, mode terang/gelap & audit log",
+    ],
+    maskSidebarEmail: true,
+    defaultAppearance: "dark",
+    defaultThemeId: "rose",
+    signatureThemeLabel: "Ruby Gold · Dark",
   },
   {
     id: "anvara-dream",
@@ -121,6 +159,19 @@ const FINISHED_APPS: FinishedAppMeta[] = [
       "Aplikasi keuangan pribadi offline-first bergaya Liquid Glass untuk mencatat pendapatan, memantau tabungan wajib, target modal usaha & menikah, serta ekspor CSV dan pengingat kalender .ics.",
     sandboxHint:
       "Coba catat pemasukan baru, setor cepat tabungan wajib, ubah target modal usaha/menikah, atau unduh CSV & alarm .ics.",
+    screenshotUrl: "/assets/aistudio/Screenshot_2027-01-02_175519_da6062a5.png",
+    screenshotAlt:
+      "Tangkapan layar asli ANVARADREAM — Tabungan Wajib & Ringkasan Tabungan tema Emerald Dark",
+    screenshotCaption:
+      "Antarmuka Dark Emerald dengan indikator cincin 100% Target, tombol Setoran Cepat (+100rb s.d. +1jt), ringkasan alokasi Tabungan Wajib/Modal Usaha/Menikah, serta tombol Install di Ponsel.",
+    screenshotHighlights: [
+      "Cincin progres 100% Target & Setoran Cepat sekali ketuk",
+      "Alokasi Tabungan Wajib, Modal Usaha & Modal Menikah",
+      "Periode bulanan, Pengingat aktif, Cloud & Install PWA",
+    ],
+    defaultAppearance: "dark",
+    defaultThemeId: "emerald",
+    signatureThemeLabel: "Emerald Mint · Dark",
   },
 ];
 
@@ -156,8 +207,11 @@ const INITIAL_DREAM_SNAPSHOT: DreamSnapshot = {
 export function FinishedAppsShowcase({ brand }: FinishedAppsShowcaseProps) {
   const [activeAppId, setActiveAppId] = useState<FinishedAppId>(FINISHED_APPS[0].id);
   const [viewMode, setViewMode] = useState<ViewMode>("desktop");
-  const [appearance, setAppearance] = useState<SandboxAppearance>("dark");
-  const [themeId, setThemeId] = useState<SandboxThemeId>("cyber-gold");
+  const [appearance, setAppearance] = useState<SandboxAppearance>(
+    FINISHED_APPS[0].defaultAppearance
+  );
+  const [themeId, setThemeId] = useState<SandboxThemeId>(FINISHED_APPS[0].defaultThemeId);
+  const [lightboxAppId, setLightboxAppId] = useState<FinishedAppId | null>(null);
 
   // App 01 state sync
   const [kasirTab, setKasirTab] = useState<AppTab>("katalog");
@@ -175,6 +229,21 @@ export function FinishedAppsShowcase({ brand }: FinishedAppsShowcaseProps) {
   const theme = getSandboxTheme(themeId);
   const isDark = appearance === "dark";
 
+  const handleSelectApp = useCallback((app: FinishedAppMeta) => {
+    setActiveAppId(app.id);
+    setAppearance(app.defaultAppearance);
+    setThemeId(app.defaultThemeId);
+  }, []);
+
+  useEffect(() => {
+    if (!lightboxAppId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxAppId(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxAppId]);
+
   const handleKasirSnapshot = useCallback((next: SandboxSnapshot) => {
     setKasirSnapshot(next);
   }, []);
@@ -189,6 +258,10 @@ export function FinishedAppsShowcase({ brand }: FinishedAppsShowcaseProps) {
 
   const activeApp =
     FINISHED_APPS.find((app) => app.id === activeAppId) || FINISHED_APPS[0];
+
+  const lightboxApp = lightboxAppId
+    ? FINISHED_APPS.find((app) => app.id === lightboxAppId) || null
+    : null;
 
   const isKasir = activeApp.id === "anvara-katalog-kasir";
   const isLib = activeApp.id === "libraryos-sdn-cipanas";
@@ -396,95 +469,157 @@ export function FinishedAppsShowcase({ brand }: FinishedAppsShowcaseProps) {
           </div>
         </Reveal>
 
-        {/* App Selector + View Mode Bar */}
-        <Reveal
-          delay={0.04}
-          className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5"
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            <div
-              role="tablist"
-              aria-label="Pilih aplikasi jadi"
-              className="inline-flex flex-wrap gap-1.5 p-1.5 rounded-xl bg-[#111114] border border-white/[0.08]"
-            >
-              {FINISHED_APPS.map((app) => {
-                const isSelected = app.id === activeApp.id;
-                return (
+        {/* Visual App Selector Cards with Real Published Screenshots */}
+        <Reveal delay={0.04} className="mb-6">
+          <div
+            role="tablist"
+            aria-label="Pilih aplikasi jadi berdasarkan tangkapan layar asli"
+            className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5"
+          >
+            {FINISHED_APPS.map((app) => {
+              const isSelected = app.id === activeApp.id;
+              const cardTheme = getSandboxTheme(app.defaultThemeId);
+              return (
+                <div
+                  key={app.id}
+                  className={`group relative rounded-2xl overflow-hidden border transition-all duration-200 ${
+                    isSelected
+                      ? "bg-[#121319] border-white/25"
+                      : "bg-[#0e0f14] border-white/[0.08] hover:border-white/20 hover:bg-[#121319]"
+                  }`}
+                  style={
+                    isSelected
+                      ? {
+                          borderColor: cardTheme.phoneRim,
+                          boxShadow: `0 0 0 1px ${cardTheme.phoneGlow}, 0 16px 40px ${cardTheme.phoneGlow}`,
+                        }
+                      : undefined
+                  }
+                >
                   <button
-                    key={app.id}
                     role="tab"
                     type="button"
                     aria-selected={isSelected}
-                    onClick={() => setActiveAppId(app.id)}
-                    className={`relative px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                      isSelected ? "text-white" : "text-zinc-400 hover:text-zinc-200"
+                    onClick={() => handleSelectApp(app)}
+                    className="w-full text-left block focus:outline-none"
+                  >
+                    <div className="relative aspect-[2.12/1] w-full overflow-hidden bg-[#090b10] border-b border-white/[0.07]">
+                      <img
+                        src={app.screenshotUrl}
+                        alt={app.screenshotAlt}
+                        loading="lazy"
+                        className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                      {app.maskSidebarEmail && (
+                        <div
+                          aria-hidden="true"
+                          className="absolute left-0 bottom-0 w-[19%] h-[11.5%] bg-[#0f1523] border-t border-white/[0.08] flex items-center px-1.5"
+                        >
+                          <span className="text-[7px] sm:text-[8px] font-medium text-zinc-400 truncate">
+                            Demo Publik
+                          </span>
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15 pointer-events-none" />
+                      <span
+                        className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md font-mono-num text-[10px] font-bold border backdrop-blur-sm"
+                        style={{
+                          backgroundColor: "rgba(9, 11, 16, 0.78)",
+                          borderColor: isSelected
+                            ? cardTheme.phoneRim
+                            : "rgba(255,255,255,0.18)",
+                          color: isSelected ? cardTheme.accent : "#e4e4e7",
+                        }}
+                      >
+                        {app.number}
+                      </span>
+                      <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/75 border border-white/15 text-[10px] font-medium text-zinc-200 backdrop-blur-sm">
+                        Tangkapan Asli
+                      </span>
+                    </div>
+
+                    <div className="p-3.5 pr-12">
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-display text-sm font-bold text-white truncate">
+                          {app.tabLabel}
+                        </h3>
+                        {isSelected && (
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{
+                              backgroundColor: cardTheme.accent,
+                              boxShadow: `0 0 8px ${cardTheme.accent}`,
+                            }}
+                          />
+                        )}
+                      </div>
+                      <p className="text-[11px] text-zinc-400 truncate mt-0.5">
+                        {app.category} · {app.signatureThemeLabel}
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setLightboxAppId(app.id)}
+                    aria-label={`Perbesar tangkapan layar ${app.name}`}
+                    title="Perbesar tangkapan layar asli"
+                    className="absolute bottom-3.5 right-3 w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.15] border border-white/[0.12] flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* View Mode Bar: Desktop + HP | Fokus Layar HP | Tampilan Asli */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs text-zinc-400">
+              Ketuk kartu di atas untuk mengganti simulator atau ikon{" "}
+              <Maximize2 className="inline w-3 h-3 text-zinc-300 -mt-0.5" /> untuk melihat tangkapan layar penuh.
+            </span>
+
+            <div
+              role="group"
+              aria-label="Pilih mode tampilan aplikasi"
+              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#111114] border border-white/[0.08]"
+            >
+              {(
+                [
+                  { id: "desktop", label: "Desktop + HP", Icon: Monitor },
+                  { id: "mobile", label: "Fokus Layar HP", Icon: Smartphone },
+                  { id: "screenshot", label: "Tampilan Asli", Icon: ImageIcon },
+                ] as const
+              ).map(({ id, label, Icon }) => {
+                const active = viewMode === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setViewMode(id)}
+                    className={`relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                      active ? "text-white" : "text-zinc-400 hover:text-zinc-200"
                     }`}
                   >
-                    {isSelected && (
+                    {active && (
                       <motion.span
-                        layoutId="finished-app-tab-pill"
+                        layoutId="finished-app-view-pill"
                         transition={{ type: "spring", stiffness: 380, damping: 32 }}
                         className="absolute inset-0 rounded-lg bg-white/12 border border-white/10"
                         aria-hidden="true"
                       />
                     )}
-                    <span className="relative z-10 inline-flex items-center gap-2">
-                      <span
-                        className="font-mono-num text-[11px]"
-                        style={{ color: isSelected ? theme.accent : "#71717a" }}
-                      >
-                        {app.number}
-                      </span>
-                      <span>{app.tabLabel}</span>
-                    </span>
+                    <Icon
+                      className="w-3.5 h-3.5 relative z-10"
+                      style={active ? { color: theme.accent } : undefined}
+                    />
+                    <span className="relative z-10">{label}</span>
                   </button>
                 );
               })}
             </div>
-            <span className="text-xs text-zinc-500">
-              {FINISHED_APPS.length} aplikasi siap dicoba
-            </span>
-          </div>
-
-          {/* Desktop + HP Preview vs Full HP Mode */}
-          <div
-            role="group"
-            aria-label="Pilih mode tampilan aplikasi"
-            className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#111114] border border-white/[0.08] self-start md:self-auto"
-          >
-            {(
-              [
-                { id: "desktop", label: "Desktop + HP", Icon: Monitor },
-                { id: "mobile", label: "Fokus Layar HP", Icon: Smartphone },
-              ] as const
-            ).map(({ id, label, Icon }) => {
-              const active = viewMode === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setViewMode(id)}
-                  className={`relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
-                    active ? "text-white" : "text-zinc-400 hover:text-zinc-200"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="finished-app-view-pill"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-lg bg-white/12 border border-white/10"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <Icon
-                    className="w-3.5 h-3.5 relative z-10"
-                    style={active ? { color: theme.accent } : undefined}
-                  />
-                  <span className="relative z-10">{label}</span>
-                </button>
-              );
-            })}
           </div>
         </Reveal>
 
@@ -938,6 +1073,127 @@ export function FinishedAppsShowcase({ brand }: FinishedAppsShowcaseProps) {
                 </p>
               </div>
             </motion.div>
+          ) : viewMode === "screenshot" ? (
+            /* FULL REAL PUBLISHED SCREENSHOT VIEW */
+            <motion.div
+              key={`${activeApp.id}-real-screenshot`}
+              initial={{ opacity: 0, y: 16, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.99 }}
+              transition={{ duration: 0.28, ease: EASE_PRO }}
+              className="rounded-2xl bg-[#111114] border border-white/[0.12] overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.65)]"
+            >
+              <div className="px-4 py-3 bg-[#0d0d11] border-b border-white/[0.08] flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]/90" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]/90" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]/90" />
+                  </div>
+                  <MonogramLogo
+                    initials={brand.initials}
+                    style={brand.logoStyle}
+                    accentHex={accent.accent}
+                    size={20}
+                    logoUrl={brand.logoUrl}
+                    useCustomLogo={brand.useCustomLogo}
+                    alt={`Logo resmi ${brand.studioName}`}
+                  />
+                </div>
+
+                <div className="flex-1 max-w-md mx-auto h-7 px-3 rounded-lg bg-white/[0.05] border border-white/[0.07] flex items-center justify-center gap-1.5 text-xs text-zinc-300 min-w-0">
+                  <Lock className="w-3 h-3 text-emerald-400 shrink-0" />
+                  <span className="truncate font-mono-num">{activeApp.displayHost}</span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setLightboxAppId(activeApp.id)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-medium text-zinc-200 whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <Maximize2 className="w-3 h-3" />
+                  <span className="hidden sm:inline">Perbesar</span>
+                </button>
+              </div>
+
+              <div className="relative bg-[#090b10] group">
+                <img
+                  src={activeApp.screenshotUrl}
+                  alt={activeApp.screenshotAlt}
+                  className="w-full h-auto aspect-[2.12/1] object-cover object-top block cursor-zoom-in"
+                  onClick={() => setLightboxAppId(activeApp.id)}
+                />
+                {activeApp.maskSidebarEmail && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute left-0 bottom-0 w-[19%] h-[11%] bg-[#0f1523] border-t border-white/[0.08] flex items-center px-3"
+                  >
+                    <span className="text-[11px] font-medium text-zinc-400 truncate">
+                      Mode Demo Publik
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="p-5 sm:p-6 bg-[#0d0e13] border-t border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div className="space-y-2.5 max-w-3xl">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className="text-[11px] font-bold uppercase tracking-[0.12em]"
+                      style={{ color: theme.accent }}
+                    >
+                      Tangkapan Layar Asli · Aplikasi #{activeApp.number}
+                    </span>
+                    <span className="text-zinc-600" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="text-xs text-zinc-400">{activeApp.signatureThemeLabel}</span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                    {activeApp.screenshotCaption}
+                  </p>
+                  <div className="flex flex-wrap gap-x-5 gap-y-1.5 pt-1">
+                    {activeApp.screenshotHighlights.map((point) => (
+                      <span
+                        key={point}
+                        className="inline-flex items-center gap-1.5 text-xs text-zinc-400"
+                      >
+                        <span
+                          className="w-1.5 h-1.5 rounded-full shrink-0"
+                          style={{ backgroundColor: theme.accent }}
+                        />
+                        {point}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("desktop")}
+                    className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl text-xs font-bold whitespace-nowrap transition-opacity hover:opacity-92"
+                    style={{
+                      background: theme.ctaGradient,
+                      color: theme.ctaInk,
+                      boxShadow: `0 6px 22px ${theme.phoneGlow}`,
+                    }}
+                  >
+                    <Monitor className="w-3.5 h-3.5" />
+                    Uji Simulator Interaktif
+                  </button>
+                  <a
+                    href={activeApp.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] text-xs font-semibold text-white whitespace-nowrap transition-colors"
+                  >
+                    Buka Live
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+            </motion.div>
           ) : (
             /* FULL INTERACTIVE FOCUSED PHONE VIEW */
             <motion.div
@@ -1110,6 +1366,135 @@ export function FinishedAppsShowcase({ brand }: FinishedAppsShowcaseProps) {
           </p>
         </Reveal>
       </div>
+
+      {/* Fullscreen Screenshot Lightbox Modal */}
+      <AnimatePresence>
+        {lightboxApp && (
+          <motion.div
+            key="screenshot-lightbox"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md p-4 sm:p-6 flex items-center justify-center"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Tangkapan layar penuh ${lightboxApp.name}`}
+            onClick={() => setLightboxAppId(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 10 }}
+              transition={{ duration: 0.24, ease: EASE_PRO }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-6xl rounded-2xl bg-[#0d0e13] border border-white/15 overflow-hidden shadow-[0_32px_100px_rgba(0,0,0,0.85)]"
+            >
+              <div className="px-4 sm:px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <MonogramLogo
+                    initials={brand.initials}
+                    style={brand.logoStyle}
+                    accentHex={accent.accent}
+                    size={28}
+                    logoUrl={brand.logoUrl}
+                    useCustomLogo={brand.useCustomLogo}
+                    alt={`Logo resmi ${brand.studioName}`}
+                  />
+                  <div className="min-w-0">
+                    <p className="font-display text-sm font-bold text-white truncate">
+                      {lightboxApp.name}
+                    </p>
+                    <p className="text-[11px] text-zinc-400 truncate">
+                      {lightboxApp.category} · {lightboxApp.displayHost}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={lightboxApp.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-xs font-medium text-white transition-colors"
+                  >
+                    Buka Live
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxAppId(null)}
+                    aria-label="Tutup tampilan penuh"
+                    className="w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] border border-white/[0.12] flex items-center justify-center text-zinc-200 hover:text-white transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="bg-[#07090e] flex justify-center">
+                <div className="relative inline-block max-w-full">
+                  <img
+                    src={lightboxApp.screenshotUrl}
+                    alt={lightboxApp.screenshotAlt}
+                    className="block max-w-full max-h-[72vh] w-auto h-auto"
+                  />
+                  {lightboxApp.maskSidebarEmail && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute left-0 bottom-0 w-[19%] h-[11%] bg-[#0f1523] border-t border-white/[0.08] flex items-center px-2.5 sm:px-3"
+                    >
+                      <span className="text-[10px] sm:text-[11px] font-medium text-zinc-400 truncate">
+                        Mode Demo Publik
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="px-4 sm:px-5 py-3 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {FINISHED_APPS.map((item) => {
+                    const active = item.id === lightboxApp.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setLightboxAppId(item.id);
+                          handleSelectApp(item);
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                          active
+                            ? "bg-white/15 border-white/25 text-white"
+                            : "bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-white"
+                        }`}
+                      >
+                        {item.number} · {item.tabLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleSelectApp(lightboxApp);
+                    setViewMode("desktop");
+                    setLightboxAppId(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-opacity hover:opacity-92"
+                  style={{
+                    backgroundColor: accent.accent,
+                    color: accent.ink,
+                  }}
+                >
+                  Coba Simulator Interaktif
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
