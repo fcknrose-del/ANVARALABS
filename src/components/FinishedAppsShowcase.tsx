@@ -491,21 +491,40 @@ export function FinishedAppsShowcase({ brand }: FinishedAppsShowcaseProps) {
         {/* Active App Info + Dark/Light & Color Theme Simulation Bar */}
         <Reveal delay={0.06} className="mb-6">
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 py-4 border-y border-white/[0.08]">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <h3 className="font-display text-base sm:text-lg font-bold text-white">
-                  {activeApp.name}
-                </h3>
-                <span className="text-zinc-600" aria-hidden="true">
-                  ·
-                </span>
-                <span className="text-xs font-semibold" style={{ color: theme.accent }}>
-                  {activeApp.category}
-                </span>
+            <div className="flex items-start gap-3.5 min-w-0">
+              <div
+                className="rounded-xl p-[1.5px] shrink-0 mt-0.5"
+                style={{
+                  background: theme.ctaGradient,
+                  boxShadow: `0 0 18px ${theme.phoneGlow}`,
+                }}
+              >
+                <MonogramLogo
+                  initials={brand.initials}
+                  style={brand.logoStyle}
+                  accentHex={accent.accent}
+                  size={40}
+                  logoUrl={brand.logoUrl}
+                  useCustomLogo={brand.useCustomLogo}
+                  alt={`Logo resmi ${brand.studioName}`}
+                />
               </div>
-              <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-2xl leading-relaxed">
-                {activeApp.summary}
-              </p>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <h3 className="font-display text-base sm:text-lg font-bold text-white">
+                    {activeApp.name}
+                  </h3>
+                  <span className="text-zinc-600" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="text-xs font-semibold" style={{ color: theme.accent }}>
+                    {activeApp.category}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-2xl leading-relaxed">
+                  {activeApp.summary}
+                </p>
+              </div>
             </div>
 
             {/* Live Dark/Light & Color Theme Simulation Controls */}

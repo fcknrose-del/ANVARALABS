@@ -574,12 +574,13 @@ export function LibraryOSApp({
         }`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <span
-            className="w-8 h-8 rounded-xl flex items-center justify-center text-white font-display font-extrabold text-xs shrink-0 shadow-sm"
-            style={{ background: theme.headerGradient }}
-          >
-            LO
-          </span>
+          <div className="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-sm ring-1 ring-black/5">
+            <img
+              src="/anvara-icon.png"
+              alt="Logo resmi ANVARALABS"
+              className="w-full h-full object-contain"
+            />
+          </div>
           <div className="min-w-0">
             <p className={`font-display text-sm font-extrabold leading-tight truncate ${textMain}`}>
               LibraryOS — SDN Cipanas 1

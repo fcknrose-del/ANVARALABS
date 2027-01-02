@@ -727,12 +727,29 @@ export function KatalogKasirNotaApp({
     ctx.roundRect(28, 28, width - 56, 108, [24, 24, 0, 0]);
     ctx.fill();
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 24px sans-serif";
-    ctx.fillText("ANVARA LABS", 56, 76);
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "14px sans-serif";
-    ctx.fillText(`Katalog Jasa & Kasir Nota (${theme.label})`, 56, 102);
+    // Draw official ANVARALABS logo on PNG header if available
+    const drawTextHeader = (offsetX: number) => {
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText("ANVARALABS", offsetX, 76);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "14px sans-serif";
+      ctx.fillText(`Katalog Jasa & Kasir Nota (${theme.label})`, offsetX, 102);
+    };
+
+    const finalizeAndDownload = () => {
+      ctx.fillStyle = isDark ? "#64748b" : "#94a3b8";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("Nota tiruan mode sandbox — dikembangkan oleh ANVARALABS.", 56, height - 54);
+      const url = canvas.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${inv.invoiceNo}-${theme.id}-${appearance}.png`;
+      a.click();
+      showToast("Nota contoh (.PNG) berhasil diunduh");
+    };
+
+    drawTextHeader(116);
 
     ctx.textAlign = "right";
     ctx.fillStyle = theme.accent;
@@ -802,16 +819,18 @@ export function KatalogKasirNotaApp({
     if (inv.remainingAmount > 0) drawSummary("Sisa Tagihan", fmtRp(inv.remainingAmount), true, "#fb7185");
     if (inv.changeAmount > 0) drawSummary("Kembalian", fmtRp(inv.changeAmount), false, "#2dd4bf");
 
-    ctx.fillStyle = isDark ? "#64748b" : "#94a3b8";
-    ctx.font = "12px sans-serif";
-    ctx.fillText("Nota tiruan mode sandbox — bukan data transaksi asli.", 56, height - 54);
-
-    const url = canvas.toDataURL("image/png");
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${inv.invoiceNo}-${theme.id}-${appearance}.png`;
-    a.click();
-    showToast("Nota contoh (.PNG) berhasil diunduh");
+    const logoImg = new Image();
+    logoImg.crossOrigin = "anonymous";
+    logoImg.onload = () => {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(54, 56, 48, 48, 12);
+      ctx.fill();
+      ctx.drawImage(logoImg, 58, 60, 40, 40);
+      finalizeAndDownload();
+    };
+    logoImg.onerror = () => finalizeAndDownload();
+    logoImg.src = "/anvara-icon.png";
   };
 
   const navItems: { id: AppTab; label: string; icon: typeof FileText; badge?: number }[] = [
@@ -886,12 +905,13 @@ export function KatalogKasirNotaApp({
         className={`relative z-10 px-4 py-3 backdrop-blur-xl border-b flex items-center justify-between gap-3 ${headerCls}`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <span
-            className="w-8 h-8 rounded-xl flex items-center justify-center text-white font-display font-extrabold text-xs shrink-0 shadow-sm"
-            style={{ background: theme.headerGradient }}
-          >
-            AL
-          </span>
+          <div className="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-sm ring-1 ring-black/5">
+            <img
+              src="/anvara-icon.png"
+              alt="Logo resmi ANVARALABS"
+              className="w-full h-full object-contain"
+            />
+          </div>
           <div className="min-w-0">
             <p className={`font-display text-sm font-extrabold leading-tight truncate ${textMain}`}>
               Anvara Labs
@@ -1454,11 +1474,20 @@ export function KatalogKasirNotaApp({
                   className="px-4 py-3.5 text-white flex items-center justify-between gap-2"
                   style={{ background: theme.headerGradient }}
                 >
-                  <div>
-                    <p className="font-display text-sm font-extrabold">ANVARA LABS</p>
-                    <p className="text-[11px] text-white/80">
-                      Nota Resmi (Mode Simulasi)
-                    </p>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-sm">
+                      <img
+                        src="/anvara-icon.png"
+                        alt="Logo resmi ANVARALABS"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-display text-sm font-extrabold leading-tight">ANVARALABS</p>
+                      <p className="text-[11px] text-white/80">
+                        Nota Resmi (Mode Simulasi)
+                      </p>
+                    </div>
                   </div>
                   <div className="text-right">
                     <p
