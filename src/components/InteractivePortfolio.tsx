@@ -9,6 +9,7 @@ import {
   ShoppingCart,
   Signal,
   Smartphone,
+  Sparkles,
   Wifi,
 } from "lucide-react";
 import { BrandConfig, buildWhatsappUrl, getAccentPreset } from "../data/brandConfig";
@@ -560,47 +561,69 @@ export function InteractivePortfolio({ brand }: InteractivePortfolioProps) {
                 <span>Simulasi Layar HP Interaktif</span>
               </div>
 
-              {/* Metallic Outer Chassis with Side Hardware Buttons */}
-              <div className="relative w-full max-w-[328px] mx-auto">
+              {/* Metallic Glowing Chassis with Side Hardware Buttons */}
+              <div className="relative w-full max-w-[336px] mx-auto">
                 {/* Left Side Buttons (Silent + Volume Up/Down) */}
                 <span
                   aria-hidden="true"
-                  className="hidden sm:block absolute -left-[3px] top-[92px] w-[3px] h-6 rounded-l-sm bg-zinc-600"
+                  className="hidden sm:block absolute -left-[3px] top-[96px] w-[3px] h-6 rounded-l-sm"
+                  style={{ backgroundColor: accent.accent, opacity: 0.7 }}
                 />
                 <span
                   aria-hidden="true"
-                  className="hidden sm:block absolute -left-[3px] top-[134px] w-[3px] h-11 rounded-l-sm bg-zinc-600"
+                  className="hidden sm:block absolute -left-[3px] top-[138px] w-[3px] h-11 rounded-l-sm"
+                  style={{ backgroundColor: accent.accent, opacity: 0.7 }}
                 />
                 <span
                   aria-hidden="true"
-                  className="hidden sm:block absolute -left-[3px] top-[190px] w-[3px] h-11 rounded-l-sm bg-zinc-600"
+                  className="hidden sm:block absolute -left-[3px] top-[194px] w-[3px] h-11 rounded-l-sm"
+                  style={{ backgroundColor: accent.accent, opacity: 0.7 }}
                 />
                 {/* Right Side Power Button */}
                 <span
                   aria-hidden="true"
-                  className="hidden sm:block absolute -right-[3px] top-[152px] w-[3px] h-14 rounded-r-sm bg-zinc-600"
+                  className="hidden sm:block absolute -right-[3px] top-[156px] w-[3px] h-14 rounded-r-sm"
+                  style={{ backgroundColor: accent.accent, opacity: 0.7 }}
                 />
 
-                {/* Titanium Rim */}
-                <div className="rounded-[48px] bg-gradient-to-b from-zinc-600/80 via-zinc-800 to-zinc-700/80 p-[3px] shadow-[0_24px_64px_rgba(0,0,0,0.75)]">
+                {/* Luminous Titanium Rim */}
+                <div
+                  className="rounded-[50px] p-[3px] transition-all duration-300"
+                  style={{
+                    background: `linear-gradient(160deg, ${accent.accent} 0%, #27272a 48%, ${accent.accent} 100%)`,
+                    boxShadow: `0 0 0 1px ${accent.border}, 0 0 32px ${accent.soft}, 0 26px 72px rgba(0,0,0,0.8)`,
+                  }}
+                >
                   {/* Deep Glass Bezel */}
-                  <div className="rounded-[45px] bg-[#040406] p-[11px]">
+                  <div className="rounded-[47px] bg-[#04060b] p-[11px]">
                     {/* Active Smartphone OLED Screen */}
-                    <div className="rounded-[35px] bg-[#09090b] border border-white/[0.08] overflow-hidden flex flex-col justify-between min-h-[540px]">
+                    <div
+                      className="rounded-[37px] border border-white/[0.11] overflow-hidden flex flex-col justify-between min-h-[590px]"
+                      style={{
+                        background:
+                          "radial-gradient(ellipse 95% 42% at 50% 0%, rgba(20, 38, 66, 0.85) 0%, #090b12 56%, #06080d 100%)",
+                      }}
+                    >
                       <div>
                         {/* Smartphone Top Status Bar + Dynamic Camera Island */}
-                        <div className="px-5 pt-3 pb-2.5 flex items-center justify-between gap-2 bg-[#09090b]">
-                          <span className="font-mono-num text-[11px] font-semibold text-white tracking-tight">
-                            09:41
+                        <div className="px-6 pt-3 pb-2 flex items-center justify-between gap-2">
+                          <span className="font-mono-num text-[11px] font-bold text-white tracking-tight">
+                            9:41
                           </span>
 
-                          {/* Camera Pill Notch */}
+                          {/* Camera Pill Notch with Glowing Lens */}
                           <div
                             aria-hidden="true"
-                            className="w-[84px] h-[22px] rounded-full bg-black border border-white/[0.09] flex items-center justify-end pr-2 shrink-0"
+                            className="w-[84px] h-[22px] rounded-full bg-black border border-white/[0.1] flex items-center justify-end pr-2 shrink-0"
                           >
-                            <span className="w-2.5 h-2.5 rounded-full bg-[#0f172a] ring-1 ring-white/15 flex items-center justify-center">
-                              <span className="w-1 h-1 rounded-full bg-sky-400/50" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-[#0f172a] ring-1 ring-white/20 flex items-center justify-center">
+                              <span
+                                className="w-1.5 h-1.5 rounded-full"
+                                style={{
+                                  backgroundColor: accent.accent,
+                                  boxShadow: `0 0 8px ${accent.accent}`,
+                                }}
+                              />
                             </span>
                           </div>
 
@@ -610,43 +633,60 @@ export function InteractivePortfolio({ brand }: InteractivePortfolioProps) {
                           >
                             <Signal className="w-3 h-3" />
                             <Wifi className="w-3 h-3" />
-                            <BatteryFull className="w-3.5 h-3.5" />
+                            <BatteryFull className="w-3.5 h-3.5 text-emerald-400" />
                           </div>
                         </div>
 
                         {/* Mobile App Content Viewport */}
-                        <div className="px-4 pt-2 pb-3">
+                        <div className="px-3.5 pt-2 pb-3">
                           {/* Phone app header with official ANVARALABS logo */}
-                          <div className="flex items-center justify-between pb-3.5 mb-3.5 border-b border-white/[0.07]">
+                          <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/[0.09]">
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <MonogramLogo
-                                initials={brand.initials}
-                                style={brand.logoStyle}
-                                accentHex={accent.accent}
-                                size={32}
-                                logoUrl={brand.logoUrl}
-                                useCustomLogo={brand.useCustomLogo}
-                                alt={`Logo ${brand.studioName}`}
-                              />
+                              <div
+                                className="rounded-full p-[1.5px] shrink-0"
+                                style={{
+                                  backgroundColor: accent.accent,
+                                  boxShadow: `0 0 12px ${accent.soft}`,
+                                }}
+                              >
+                                <MonogramLogo
+                                  initials={brand.initials}
+                                  style={brand.logoStyle}
+                                  accentHex={accent.accent}
+                                  size={30}
+                                  logoUrl={brand.logoUrl}
+                                  useCustomLogo={brand.useCustomLogo}
+                                  alt={`Logo resmi ${brand.studioName}`}
+                                />
+                              </div>
                               <div className="min-w-0">
-                                <p className="font-display text-sm font-bold text-white truncate">
+                                <p className="font-display text-sm font-bold text-white truncate leading-tight">
                                   {project.phoneHeader}
                                 </p>
-                                <p className="text-[11px] text-zinc-400 truncate">
+                                <p className="text-[10px] text-zinc-400 truncate">
                                   {project.phoneSubtitle}
                                 </p>
                               </div>
                             </div>
-                            <ActionIcon
-                              className="w-4 h-4 shrink-0"
-                              style={{ color: accent.accent }}
-                            />
+                            <span
+                              className="w-7 h-7 rounded-full border flex items-center justify-center shrink-0"
+                              style={{
+                                backgroundColor: accent.soft,
+                                borderColor: accent.border,
+                              }}
+                            >
+                              <ActionIcon
+                                className="w-3.5 h-3.5"
+                                style={{ color: accent.accent }}
+                              />
+                            </span>
                           </div>
 
                           {project.id === "anvaralabs-pos" && (
                             <PosPhoneDemo
                               state={posState}
                               accentHex={accent.accent}
+                              accentInk={accent.ink}
                               accentSoft={accent.soft}
                               accentBorder={accent.border}
                             />
@@ -655,6 +695,7 @@ export function InteractivePortfolio({ brand }: InteractivePortfolioProps) {
                             <GrosirPhoneDemo
                               state={grosirState}
                               accentHex={accent.accent}
+                              accentInk={accent.ink}
                               accentSoft={accent.soft}
                               accentBorder={accent.border}
                             />
@@ -672,6 +713,7 @@ export function InteractivePortfolio({ brand }: InteractivePortfolioProps) {
                             <AiDocPhoneDemo
                               state={aiDocState}
                               accentHex={accent.accent}
+                              accentInk={accent.ink}
                               accentSoft={accent.soft}
                               accentBorder={accent.border}
                             />
@@ -679,17 +721,49 @@ export function InteractivePortfolio({ brand }: InteractivePortfolioProps) {
                         </div>
                       </div>
 
-                      {/* Bottom Home Gesture Bar */}
-                      <div aria-hidden="true" className="pt-2 pb-2.5 flex justify-center">
-                        <span className="w-28 h-1 rounded-full bg-white/30" />
+                      {/* Bottom App Switcher Bar + Home Gesture Indicator */}
+                      <div className="px-3 pb-2.5 pt-2 border-t border-white/[0.08] bg-black/25 space-y-2">
+                        <div className="grid grid-cols-4 gap-1">
+                          {(
+                            [
+                              { id: "anvaralabs-pos", label: "POS", Icon: ShoppingCart },
+                              { id: "anvaralabs-grosir", label: "Grosir", Icon: Package },
+                              { id: "absensi", label: "Absen", Icon: MapPin },
+                              { id: "ai-doc", label: "Dokumen", Icon: FileText },
+                            ] as const
+                          ).map(({ id, label, Icon }) => {
+                            const active = activeId === id;
+                            return (
+                              <button
+                                key={id}
+                                type="button"
+                                onClick={() => setActiveId(id)}
+                                className={`flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl transition-colors ${
+                                  active ? "text-white" : "text-zinc-500 hover:text-zinc-300"
+                                }`}
+                              >
+                                <Icon
+                                  className="w-3.5 h-3.5"
+                                  style={active ? { color: accent.accent } : undefined}
+                                />
+                                <span className="text-[9px] font-semibold">{label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div aria-hidden="true" className="flex justify-center">
+                          <span className="w-28 h-1 rounded-full bg-white/35" />
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <p className="text-xs text-zinc-500 text-center max-w-[300px]">
-                {project.hintText}
+              <p className="inline-flex items-center gap-1.5 text-xs text-zinc-400 text-center max-w-[310px]">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: accent.accent }} />
+                <span>{project.hintText}</span>
               </p>
             </div>
           </motion.div>
