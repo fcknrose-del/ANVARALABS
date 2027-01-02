@@ -24,6 +24,7 @@ import {
 } from "./data/studioData";
 import { Navbar } from "./components/Navbar";
 import { MonogramLogo } from "./components/MonogramLogo";
+import { FinishedAppsShowcase } from "./components/FinishedAppsShowcase";
 import { InteractivePortfolio } from "./components/InteractivePortfolio";
 import { CostSimulator } from "./components/CostSimulator";
 import { TestimonialsSection } from "./components/TestimonialsSection";
@@ -504,6 +505,9 @@ export default function App() {
             </div>
           </section>
 
+          {/* FINISHED APPS SANDBOX SHOWCASE */}
+          <FinishedAppsShowcase brand={brand} />
+
           {/* INTERACTIVE PORTFOLIO */}
           <InteractivePortfolio brand={brand} />
 
@@ -745,7 +749,7 @@ export default function App() {
               <a href="#harga" className="hover:text-white transition-colors">
                 Harga
               </a>
-              <a href="#portofolio" className="hover:text-white transition-colors">
+              <a href="#aplikasi-jadi" className="hover:text-white transition-colors">
                 Demo App
               </a>
               <a href="#simulasi" className="hover:text-white transition-colors">
